@@ -102,7 +102,7 @@ export default function Board({
       realizado: [],
       enviado: [],
     };
-    for (const order of orders) grouped[order.stage].push(order);
+    for (const order of orders) (grouped[order.stage] ?? grouped.preguntar).push(order);
     return grouped;
   }, [orders]);
 
@@ -115,6 +115,7 @@ export default function Board({
       b.created_at.localeCompare(a.created_at)
     );
     for (const o of newestFirst) {
+      if (o.nombre.startsWith("Sin datos")) continue; // carritos web sin datos
       const key =
         o.celular?.replace(/\D/g, "") ||
         o.usuario_instagram?.trim().toLowerCase().replace(/^@/, "") ||
