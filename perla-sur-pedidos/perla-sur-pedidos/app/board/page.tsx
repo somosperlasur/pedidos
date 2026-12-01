@@ -1,10 +1,39 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
-import type { DetalleOrdenItem, Order } from "@/lib/types";
+import type { DetalleOrdenItem, MetodoPago, Order, Stage } from "@/lib/types";
 import Board from "@/components/Board";
 
 export const dynamic = "force-dynamic";
+
+// El sitio web (marketplace) guarda pedidos con valores propios, por ejemplo
+// stage "procesando" o método de pago "Bold". Aquí se traducen a los que
+// entiende el tablero para que nunca se rompa la página.
+function normalizeStage(value: unknown): Stage {
+  const v = String(value ?? "").toLowerCase();
+  if (v === "realizado" || v === "enviado") return v;
+  return "preguntar"; // "procesando", "preguntar" o cualquier otro valor
+}
+
+function normalizeMetodo(value: unknown): MetodoPago | null {
+  const v = String(value ?? "").trim().toLowerCase();
+  if (!v) return null;
+  if (v === "transferencia") return "transferencia";
+  if (v === "link_pago" || v === "link de pago" || v === "bold")
+    return "link_pago";
+  return null;
+}
+
+function normalizeOrder(raw: Record<string, unknown>): Order {
+  return {
+    ...(raw as unknown as Order),
+    stage: normalizeStage(raw.stage),
+    metodo_pago: normalizeMetodo(raw.metodo_pago),
+    nombre: String(raw.nombre ?? ""),
+    owner: String(raw.owner ?? "") as Order["owner"],
+    pago_confirmado: raw.pago_confirmado === true,
+  };
+}
 
 export default async function BoardPage() {
   const session = getSession();
@@ -53,7 +82,9 @@ export default async function BoardPage() {
 
   return (
     <Board
-      initialOrders={(ordersRes.data ?? []) as Order[]}
+      initialOrders={(
+        (ordersRes.data ?? []) as Record<string, unknown>[]
+      ).map(normalizeOrder)}
       initialDetalleByOrder={detalleByOrder}
       currentUser={session.user}
     />
