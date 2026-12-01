@@ -3,7 +3,7 @@
 import { Draggable } from "@hello-pangea/dnd";
 import type { Order } from "@/lib/types";
 import { METODOS_PAGO } from "@/lib/types";
-import { SourceBadge, OwnerBadge } from "./Badges";
+import { SourceBadge, OwnerBadge, PagoBadge } from "./Badges";
 
 export default function OrderCard({
   order,
@@ -60,7 +60,6 @@ export default function OrderCard({
                       currency: "COP",
                       maximumFractionDigits: 0,
                     })}
-                    {order.pago_confirmado ? " · Pago ✓" : " · Pago pendiente"}
                   </p>
                 )}
                 {order.metodo_pago && (
@@ -82,8 +81,11 @@ export default function OrderCard({
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between">
-            <OwnerBadge owner={order.owner} />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <OwnerBadge owner={order.owner} />
+              <PagoBadge pagado={order.pago_confirmado} />
+            </div>
             {onAdvance && (
               <button
                 type="button"

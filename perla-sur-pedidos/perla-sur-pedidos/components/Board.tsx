@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DragDropContext, Droppable, type DropResult } from "@hello-pangea/dnd";
-import type { DetalleOrdenItem, DetalleOrdenRow, Order, Stage, UserName } from "@/lib/types";
+import type {
+  DetalleOrdenItem,
+  DetalleOrdenRow,
+  ExistingClient,
+  Order,
+  Stage,
+  UserName,
+} from "@/lib/types";
 import { STAGES } from "@/lib/types";
 import {
   createOrder,
@@ -97,6 +104,40 @@ export default function Board({
     };
     for (const order of orders) grouped[order.stage].push(order);
     return grouped;
+  }, [orders]);
+
+  // Clientes únicos que ya existen en los pedidos. Se identifican por celular,
+  // o por usuario de Instagram, o por nombre. Si un mismo cliente aparece en
+  // varios pedidos, se junta el dato más reciente de cada campo.
+  const clientes = useMemo(() => {
+    const byKey = new Map<string, ExistingClient>();
+    const newestFirst = [...orders].sort((a, b) =>
+      b.created_at.localeCompare(a.created_at)
+    );
+    for (const o of newestFirst) {
+      const key =
+        o.celular?.replace(/\D/g, "") ||
+        o.usuario_instagram?.trim().toLowerCase().replace(/^@/, "") ||
+        o.nombre.trim().toLowerCase();
+      if (!key) continue;
+      const found = byKey.get(key);
+      if (found) {
+        found.celular ??= o.celular;
+        found.usuario_instagram ??= o.usuario_instagram;
+        found.ciudad ??= o.ciudad;
+        found.direccion ??= o.direccion;
+        continue;
+      }
+      byKey.set(key, {
+        key,
+        nombre: o.nombre,
+        celular: o.celular,
+        usuario_instagram: o.usuario_instagram,
+        ciudad: o.ciudad,
+        direccion: o.direccion,
+      });
+    }
+    return Array.from(byKey.values());
   }, [orders]);
 
   function applyLocalMove(id: string, stage: Stage, extra?: Partial<Order>) {
@@ -258,6 +299,7 @@ export default function Board({
 
       {showNew && (
         <NewOrderModal
+          clientes={clientes}
           onClose={() => setShowNew(false)}
           onCreate={async (input) => {
             await createOrder(input);
