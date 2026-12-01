@@ -22,6 +22,8 @@ export async function createOrder(input: {
   nombre: string;
   celular?: string;
   usuario_instagram?: string;
+  ciudad?: string;
+  direccion?: string;
 }) {
   const session = requireSession();
 
@@ -31,6 +33,8 @@ export async function createOrder(input: {
     nombre: input.nombre.trim(),
     celular: input.celular?.trim() || null,
     usuario_instagram: input.usuario_instagram?.trim() || null,
+    ciudad: input.ciudad?.trim() || null,
+    direccion: input.direccion?.trim() || null,
     stage: "preguntar" as Stage,
   });
 
