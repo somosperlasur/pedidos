@@ -1,4 +1,10 @@
-export type Source = "instagram" | "whatsapp" | "llamada" | "ff";
+export type Source =
+  | "instagram"
+  | "whatsapp"
+  | "llamada"
+  | "ff"
+  | "distribuidor"
+  | "marketplace";
 export type UserName = "Jose" | "Paulina";
 // Internal ids stay the same as before (no data migration needed);
 // only the Spanish labels shown to Jose/Paulina changed.
@@ -15,7 +21,19 @@ export const SOURCES: { id: Source; label: string }[] = [
   { id: "instagram", label: "Instagram" },
   { id: "llamada", label: "Llamada" },
   { id: "ff", label: "F&F" },
+  { id: "distribuidor", label: "Distribuidor" },
+  { id: "marketplace", label: "Marketplace" },
 ];
+
+// Cliente que ya existe en la tabla de pedidos (para no volver a escribirlo)
+export interface ExistingClient {
+  key: string;
+  nombre: string;
+  celular: string | null;
+  usuario_instagram: string | null;
+  ciudad: string | null;
+  direccion: string | null;
+}
 
 export type MetodoPago = "transferencia" | "link_pago";
 
@@ -36,7 +54,7 @@ export const PRODUCTOS: string[] = [
   "Sal Pimienta Molida - Doypack",
   "Sal Pimienta Grano - Doypack",
   "Sal Marina Gruesa - Doypack",
-   "Envio",
+  "Envio",
 ];
 
 export const USERS: UserName[] = ["Jose", "Paulina"];
